@@ -122,14 +122,14 @@ export const ApiMetaSchema = z.object({
 });
 export type ApiMeta = z.infer<typeof ApiMetaSchema>;
 
-export const apiResponse = <T extends z.ZodTypeAny>(data: T) =>
+export const apiResponse = <T extends z.ZodType<unknown>>(data: T) =>
   z.object({
     data:  data.nullable(),
     meta:  ApiMetaSchema,
     error: ApiErrorSchema.optional(),
   });
 
-export const paginated = <T extends z.ZodTypeAny>(item: T) =>
+export const paginated = <T extends z.ZodType<unknown>>(item: T) =>
   z.object({
     items:          z.array(item),
     next_cursor:    z.string().nullable(),
