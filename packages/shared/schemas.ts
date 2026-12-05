@@ -108,6 +108,39 @@ export const ApiErrorEnvelopeSchema = z
   })
   .strict();
 
+export function createApiEnvelopeSchema<T extends z.ZodType>(dataSchema: T) {
+  return z
+    .object({
+      data: dataSchema.nullable(),
+      meta: ApiMetaSchema,
+      error: ApiErrorSchema.optional(),
+    })
+    .strict();
+}
+
+export const OpportunityPageSchema = z
+  .object({
+    items: z.array(OpportunitySchema).max(50),
+    next_cursor: z.string().max(2048).nullable(),
+  })
+  .strict();
+
+export const OpportunityListEnvelopeSchema =
+  createApiEnvelopeSchema(OpportunityPageSchema);
+
+export const OpportunityEnvelopeSchema =
+  createApiEnvelopeSchema(OpportunitySchema);
+
+export const QueuedJobDataSchema = z
+  .object({
+    job_id: z.string().min(1).max(256),
+    status: z.literal("queued"),
+  })
+  .strict();
+
+export const QueuedJobEnvelopeSchema =
+  createApiEnvelopeSchema(QueuedJobDataSchema);
+
 export const JobBaseSchema = z
   .object({
     idempotency_key: z.string().min(16).max(128),
