@@ -127,6 +127,10 @@ CREATE INDEX opportunities_needs_review_idx
   ON opportunities (created_at ASC)
   WHERE status = 'needs_review' AND deleted_at IS NULL;
 
+CREATE INDEX opportunities_expiry_sweep_idx
+  ON opportunities (deadline ASC)
+  WHERE status IN ('pending', 'needs_review', 'verified') AND deleted_at IS NULL AND deadline IS NOT NULL;
+
 CREATE UNIQUE INDEX opportunities_notion_page_id_unique
   ON opportunities (notion_page_id)
   WHERE notion_page_id IS NOT NULL;
