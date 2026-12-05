@@ -22,6 +22,8 @@ tags:
   - name: Internal
 paths:
   /api/opportunities:
+    servers:
+      - url: https://{webHost}
     get:
       tags: [Public]
       operationId: listOpportunities
@@ -65,6 +67,8 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
   /api/opportunities/{id}:
+    servers:
+      - url: https://{webHost}
     get:
       tags: [Public]
       operationId: getOpportunity
@@ -88,6 +92,8 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
   /api/submissions:
+    servers:
+      - url: https://{webHost}
     post:
       tags: [Public]
       operationId: submitOpportunity
@@ -131,6 +137,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
   /api/admin/opportunities:
+    servers:
+      - url: https://{webHost}
     get:
       tags: [Admin]
       operationId: listAdminOpportunities
@@ -167,6 +175,8 @@ paths:
         '500':
           $ref: '#/components/responses/InternalError'
   /internal/jobs:
+    servers:
+      - url: https://{jobsHost}
     post:
       tags: [Internal]
       operationId: consumeJob
