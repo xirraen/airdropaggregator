@@ -2,7 +2,14 @@ import { z } from "zod";
 
 const UuidSchema = z.string().uuid();
 const IsoDateTimeSchema = z.string().datetime({ offset: true });
-const SourceUrlSchema = z.string().url().max(2048);
+const SourceUrlSchema = z
+  .string()
+  .url()
+  .max(2048)
+  .refine((value) => {
+    const protocol = new URL(value).protocol;
+    return protocol === "https:" || protocol === "http:";
+  }, "Only HTTP and HTTPS source URLs are allowed.");
 const CategorySchema = z.string().trim().min(1).max(64);
 const RegionCodeSchema = z.string().trim().min(2).max(8);
 
