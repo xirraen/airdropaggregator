@@ -1,0 +1,10 @@
+name = "airdropaggregator-web"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+workers_dev = true
+
+[vars]
+APP_ENV = "development"
+
+# Set DATABASE_URL, UPSTASH_REDIS_URL and UPSTASH_REDIS_TOKEN with `wrangler secret put`.
+# AUDIT_LOG_PUBLISHER is an injected interface in this task; its QStash adapter is not implemented.
