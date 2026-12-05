@@ -98,7 +98,7 @@ Job contracts:
 - submission.create: persist one validated user submission from QStash.
 - review.sync: create a Notion review page on the first needs_review transition and pull administrator status changes to Neon.
 - notify.fanout: process a bounded recipient batch with provider-level idempotency.
-- expire.sweep: transition a bounded batch of past-deadline opportunities to expired.
+- expire.sweep: transition bounded batches in active statuses (pending, needs_review, verified) with past deadlines to expired; rejected remains rejected.
 - audit.error: append a bounded group of web/API error events to audit_log.
 
 Use Cloudflare Cron Triggers on the jobs Worker for the one-minute notification tick, ten-minute review sync, and hourly expiry sweep. Scheduled handlers call bounded local job functions; they do not publish a QStash message for every tick. This preserves the required cadence without spending 1,440 QStash messages/day for the one-minute schedule.
