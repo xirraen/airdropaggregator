@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "types": ["@cloudflare/workers-types", "vitest/globals"],
+    "baseUrl": ".",
+    "paths": {
+      "@pkg/shared": ["packages/shared/src/index.ts"],
+      "@pkg/shared/schemas": ["packages/shared/src/schemas.ts"]
+    }
+  },
+  "include": ["apps/web/src/**/*.ts", "apps/web/test/**/*.ts", "packages/shared/src/**/*.ts", "vitest.config.ts"]
+}
