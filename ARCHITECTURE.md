@@ -127,13 +127,26 @@ Notion writes only on the first needs_review transition as specified. Consequent
 - Redact tokens, authorization headers, IPs where not needed, and raw personal data from logs.
 - Public response payloads omit source internals, R2 paths, audit metadata, and submitter identifiers.
 
-## 8. Frontend delivery
+## 8. Capacity controls
+
+- Cloudflare Workers request budget: alert at 70% and 85% of the stated 100,000 requests/day; apply per-route limits before the hard cap.
+- Neon: keep raw HTML and large source payloads in R2, not Postgres. Monitor database size against the 1 GB/project cap; index only measured query paths.
+- Redis: enforce TTLs on cache/rate-limit/budget keys, bound cached response size, and monitor the 250 MB cap. The Notion cursor and active lease keys are small, bounded keys.
+- QStash: share the 1,000 messages/day budget across user writes, ingestion, extraction, retries, and batched audit events. Alert before the reserve is consumed.
+- Notion: enforce the 3 requests/second ceiling and the workspace block budget described below.
+- Define retention and archival policies for submissions and audit records before production; do not silently purge operational/audit data to satisfy a storage cap.
+
+## 9. Frontend delivery
 
 Static assets are served by the web Worker. Use semantic HTML, keyboard-operable filters, WCAG AA contrast, progressive enhancement, responsive layouts, lazy images, and prefers-color-scheme. Client requests are same-origin /api/*; never embed secrets. Keep JavaScript below 40 KB gzip and target LCP below 1.5 seconds on 3G.
 
 The requested Tailwind CDN delivery must be measured against that LCP/bundle budget. If the CDN runtime prevents the target, the performance requirement wins and Tailwind must be compiled to static CSS; this is a release decision, not permission to add a frontend framework.
 
-## 9. Cross-service flows
+Clairic is currently marked preview in Cloudflare's model documentation. Keep model invocation behind a replaceable adapter, validate all typed outputs with shared Zod, and retain the needs_review fallback for null or uncertain values. Reference: https://developers.cloudflare.com/workers-ai/models/clairic/.
+
+Official capacity reference for Notion: https://www.notion.com/help/understanding-block-usage.
+
+## 10. Cross-service flows
 
 ### Public read
 
@@ -197,7 +210,7 @@ sequenceDiagram
   J->>R: Advance last_synced_at
 ~~~
 
-## 10. Open architecture decisions
+## 11. Open architecture decisions
 
 1. Admin bulk approve/reject: the requested /admin bulk actions conflict with the rule that human status edits occur in Notion and Notion wins status. Baseline admin API is read-only. Human decision required before adding a status-write endpoint.
 2. Notion data-field mirroring: one-time page creation is compatible with the “write only on needs_review transition” rule; continuous mirroring is not. Baseline uses a creation-time snapshot.
@@ -205,7 +218,7 @@ sequenceDiagram
 4. QStash cap: all message-producing flows must share a daily budget; no per-minute QStash cron fanout.
 5. Audit delivery under QStash exhaustion: structured Cloudflare logs are the fallback; durable Neon audit cannot be promised when both QStash delivery and Neon are unavailable.
 
-## 11. Release gates
+## 12. Release gates
 
 - [ ] Both Workers have separate entrypoints, configs, bindings, and deploy targets.
 - [ ] No cross-worker imports outside @pkg/shared.
