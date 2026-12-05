@@ -236,7 +236,7 @@ components:
       enum: [pending, needs_review, verified, rejected, expired]
     Opportunity:
       type: object
-      required: [id, title, category, source_url, value_type, status, created_at, updated_at]
+      required: [id, title, category, description, source_url, value_type, estimated_value, value_currency, effort_score, risk_score, deadline, region_codes, eligibility, status, created_at, updated_at]
       properties:
         id: { type: string, format: uuid }
         title: { type: string, maxLength: 240 }
