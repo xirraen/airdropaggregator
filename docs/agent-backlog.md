@@ -116,7 +116,7 @@ This is an implementation-ready breakdown, not a claim that any route, job, migr
 **Test hints:** confidence 0.69/0.70, null output, malformed shape, model timeout, existing data preservation.
 
 ### [jobs] Implement expire.sweep
-**Scope:** scheduled bounded batches; transition verified opportunities whose deadline is past to expired.
+**Scope:** scheduled bounded batches; transition pending, needs_review, and verified opportunities whose deadline is past to expired; rejected remains rejected.
 
 **Acceptance**
 - Hourly Cloudflare Cron Trigger, not hourly QStash publish.
@@ -168,6 +168,18 @@ This is an implementation-ready breakdown, not a claim that any route, job, migr
 Bulk approve/reject in the web admin UI conflicts with the rule that status edits occur in Notion and Notion wins the status field. Do not implement a bulk status write route until this decision is resolved. Baseline /admin is read-only and links operators to the Notion review database.
 
 ## PR 4 — notifications and frontend
+
+### [db] Define subscriber consent and delivery storage
+**Scope:** notification subscriptions, verification state, category/region preferences, consent timestamp, unsubscribe token hash, and delivery idempotency records. No raw webhook/email secret is stored in plain text.
+
+**Acceptance**
+- Explicit opt-in and unsubscribe are represented in the data model.
+- Subscriber contact data has a documented retention and deletion policy.
+- Delivery idempotency prevents duplicate messages across retries.
+- Preferences can be queried in bounded indexed batches.
+- PII access is restricted to the jobs Worker.
+
+**Test hints:** consent required, unsubscribe, revoked destination, duplicate delivery, token-hash verification, soft-delete behavior.
 
 ### [jobs] Implement notify.fanout
 **Scope:** one-minute Cloudflare Cron Trigger, bounded batch processing, email/webhook adapter contract.
