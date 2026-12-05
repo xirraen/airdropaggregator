@@ -1,33 +1,43 @@
 # Airdrop Aggregator
 
-Architecture-first repository for a multi-vertical opportunity listing platform.
+A multi-vertical opportunity listing platform. This repository separates the public `web` Worker from the asynchronous `jobs` Worker and shares Zod contracts through `@pkg/shared`.
 
-## Current state
+## Current route task
 
-The repository currently contains an architecture baseline and implementation contracts under review. Runtime Workers, database migration execution, integrations, and production deployment are not yet implemented by this specification PR.
+The web Worker includes a read-only, filtered, cached `GET /api/opportunities` route:
 
-## System boundaries
+- Zod validation and default `limit=20` / `status=verified`.
+- Atomic 30 requests per 60 seconds rate limit using Upstash Redis.
+- Cache-first reads (`feed:{page}:{filters_hash}`, 300-second TTL).
+- Parameterized Neon HTTP SQL with keyset pagination (`limit + 1`).
+- Standard response envelope, request IDs, cache headers, and audit logger interface.
 
-- **web Worker** — public API, static assets, read-only Neon access, Redis cache/rate limits, QStash publishing.
-- **jobs Worker** — QStash consumers, scheduled jobs, all Neon business writes, ingestion, AI extraction, and Notion synchronization.
-- **Neon** — canonical transactional data.
-- **Upstash Redis** — cache, atomic rate limits, short-lived leases/budgets, Notion cursor.
-- **QStash** — asynchronous job delivery and retry.
-- **Notion** — bounded human review surface, not public data storage.
+## Development
 
-## Architecture and contracts
+```bash
+corepack enable
+pnpm install
+pnpm vitest run
+pnpm typecheck
+pnpm dev:web
+```
 
-- [Architecture baseline](ARCHITECTURE.md)
-- [OpenAPI 3.1 contract](docs/openapi.yaml)
-- [Shared Zod contracts](packages/shared/schemas.ts)
-- [Initial PostgreSQL migration](migrations/0001_initial_schema.sql)
-- [Agent implementation backlog](docs/agent-backlog.md)
+Set local secrets for `DATABASE_URL`, `UPSTASH_REDIS_URL`, and `UPSTASH_REDIS_TOKEN` before running the Worker against real services. The route's audit path expects an injected `AUDIT_LOG_PUBLISHER` adapter; this task defines only its interface, not the QStash implementation.
 
-## Implementation rules
+## Database
 
-1. Keep web and jobs Workers isolated; share contracts only through `@pkg/shared`.
-2. Public reads follow rate-limit → cache → Neon → cache.
-3. User-facing writes publish to QStash and return HTTP 202; the web Worker never writes business rows to Neon.
-4. Jobs validate QStash signatures and idempotency before effects.
-5. Never run a migration against production as part of an implementation PR.
-6. Keep secrets out of git and static assets.
+Run migrations in order on a disposable Neon branch first:
+
+1. `migrations/0001_initial_schema.sql`
+2. `migrations/0002_opportunity_list_read_model.sql`
+
+Do not run migrations against production as part of this route task.
+
+## Contracts
+
+- Existing root contract: `packages/shared/schemas.ts`
+- Route package contract: `packages/shared/src/schemas.ts`
+- OpenAPI: `docs/openapi.yaml`
+- Route prompt: `docs/prompts/01-implement-opportunities-get.md`
+
+`make-zip.sh` creates a source ZIP and excludes local secrets, `.git`, Wrangler caches, and `node_modules`.
